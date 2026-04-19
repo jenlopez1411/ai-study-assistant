@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Study Assistant</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>AI Study Assistant</h1>
+        <p id="user-greeting">Powered by Claude AI</p>
+        <button class="btn-logout" id="btn-logout">Log out</button>
+      </div>
+
+      <button class="btn-dashboard" id="btn-dashboard">Dashboard</button>
+      <button class="btn-new-note" id="btn-new-note">+ New Note</button>
+
+      <div class="notes-list" id="notes-list">
+        <p class="empty-notes">No notes yet. Upload your first one!</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+<!-- Welcome Screen -->
+<div class="welcome-screen" id="welcome-screen">
+  <div class="welcome-icon">✦</div>
+  <h2>Welcome to AI Study Assistant</h2>
+  <p>Upload your lecture notes or PDFs and let Claude AI summarize them, generate flashcards, and answer your questions.</p>
+  <button class="btn primary" id="btn-get-started">Get Started</button>
+</div>
+
+<!-- Dashboard Screen -->
+<div class="dashboard-screen" id="dashboard-screen" style="display:none">
+
+  <div class="screen-header">
+    <h2>Progress Dashboard</h2>
+    <p>Track your study activity and performance</p>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-notes">0</div>
+      <div class="stat-label">Notes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-flashcards">0</div>
+      <div class="stat-label">Flashcards</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-quizzes">0</div>
+      <div class="stat-label">Quizzes Taken</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-avg-score">0%</div>
+      <div class="stat-label">Avg Quiz Score</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Quiz scores over time</div>
+      <canvas id="chart-scores"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Notes added this week</div>
+      <canvas id="chart-activity"></canvas>
+    </div>
+  </div>
+
+  <!-- Notes Performance -->
+  <div class="performance-card">
+    <div class="chart-title">Notes performance</div>
+    <div id="notes-performance"></div>
+  </div>
+
+</div>
+
+      <!-- Upload Screen -->
+      <div class="upload-screen" id="upload-screen" style="display:none">
+        <div class="screen-header">
+          <h2>Add New Notes</h2>
+          <p>Upload a PDF, TXT file, or paste your notes directly</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="file">Upload File</button>
+          <button class="tab" data-tab="text">Paste Text</button>
+        </div>
+
+        <div class="tab-content" id="tab-file">
+          <input type="text" id="file-title" placeholder="Note title (optional)" class="text-input">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon">↑</div>
+            <p class="dropzone-label">Drop your PDF or TXT file here or <span class="browse-link">browse</span></p>
+            <p class="dropzone-hint">PDF, TXT · Max 10MB</p>
+            <input type="file" id="file-input" accept=".pdf,.txt">
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-text" style="display:none">
+          <input type="text" id="text-title" placeholder="Note title e.g. Chapter 1 - Biology" class="text-input">
+          <textarea id="text-content" placeholder="Paste your notes here..." class="textarea"></textarea>
+          <button class="btn primary" id="btn-submit-text">Process Notes</button>
+        </div>
+
+        <div class="processing" id="processing" style="display:none">
+          <div class="spinner"></div>
+          <p class="processing-label" id="processing-label">Uploading file...</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Note Detail Screen -->
+      <div class="note-screen" id="note-screen" style="display:none">
+
+        <div class="note-header">
+          <div>
+            <h2 id="note-title"></h2>
+            <p class="note-date" id="note-date"></p>
+          </div>
+          <button class="btn danger" id="btn-delete">Delete</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-note-tab="summary">Summary</button>
+          <button class="tab" data-note-tab="flashcards">Flashcards</button>
+          <button class="tab" data-note-tab="quiz">Quiz</button>
+          <button class="tab" data-note-tab="ask">Ask Claude</button>
+          <button class="tab" data-note-tab="history">Q&A History</button>
+        </div>
+
+        <div class="note-tab-content" id="note-tab-summary">
+          <div class="summary-card">
+            <div class="summary-icon">✦</div>
+            <p id="summary-text"></p>
+          </div>
+        </div>
+
+        <div class="note-tab-content" id="note-tab-flashcards" style="display:none">
+          <div class="flashcards-grid" id="flashcards-grid"></div>
+        </div>
+
+        <!-- Quiz Tab -->
+<div class="note-tab-content" id="note-tab-quiz" style="display:none">
+
+  <!-- Start Quiz -->
+  <div id="quiz-start">
+    <div class="quiz-intro">
+      <div class="quiz-icon">?</div>
+      <h3>Test your knowledge</h3>
+      <p>Claude will generate 5 multiple choice questions based on your notes</p>
+      <button class="btn primary" id="btn-start-quiz">Start Quiz</button>
+    </div>
+    <div class="quiz-history" id="quiz-history"></div>
+  </div>
+
+  <!-- Quiz Questions -->
+  <div id="quiz-questions" style="display:none">
+    <div class="quiz-progress">
+      <span id="quiz-progress-text">Question 1 of 5</span>
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+      </div>
+    </div>
+    <div class="quiz-question-card">
+      <p class="quiz-question-text" id="quiz-question-text"></p>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-explanation" id="quiz-explanation" style="display:none"></div>
+      <button class="btn primary" id="btn-next-question" style="display:none">Next Question</button>
+    </div>
+  </div>
+
+  <!-- Quiz Results -->
+  <div id="quiz-results" style="display:none">
+    <div class="quiz-results-card">
+      <div class="quiz-score" id="quiz-score"></div>
+      <p class="quiz-score-label" id="quiz-score-label"></p>
+      <button class="btn primary" id="btn-retake-quiz">Retake Quiz</button>
+    </div>
+  </div>
+
+</div>
+        <div class="note-tab-content" id="note-tab-ask" style="display:none">
+          <div class="ask-section">
+            <textarea id="question-input" placeholder="Ask anything about your notes..." class="textarea small"></textarea>
+            <button class="btn primary" id="btn-ask">Ask Claude</button>
+          </div>
+          <div class="answer-card" id="answer-card" style="display:none">
+            <div class="answer-label">Claude's Answer</div>
+            <p id="answer-text"></p>
+          </div>
+        </div>
+
+        <div class="note-tab-content" id="note-tab-history" style="display:none">
+          <div class="history-list" id="history-list"></div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

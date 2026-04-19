@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — AI Study Assistant</title>
+  <link rel="stylesheet" href="/login.css">
+</head>
+<body>
+  <div class="auth-container">
+
+    <div class="logo">
+      <span class="logo-icon">✦</span>
+      <span class="logo-text">AI Study Assistant</span>
+    </div>
+
+    <div class="auth-card">
+      <h2>Create an account</h2>
+      <p class="auth-subtitle">Start studying smarter with AI</p>
+
+      <div class="error-msg" id="signup-error" style="display:none"></div>
+      <div class="success-msg" id="signup-success" style="display:none"></div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" placeholder="Jennifer Lopez" class="input">
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="you@email.com" class="input">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="At least 6 characters" class="input">
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="signup-confirm" placeholder="••••••••" class="input">
+      </div>
+
+      <button class="btn primary" id="btn-signup">Create account</button>
+
+      <p class="auth-switch">
+        Already have an account?
+        <a href="/login.html">Log in</a>
+      </p>
+    </div>
+
+  </div>
+  <script src="/login.js"></script>
+</body>
+</html>

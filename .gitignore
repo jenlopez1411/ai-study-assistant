@@ -1,0 +1,10 @@
+.env
+.env~
+.DS_Store
+*.swp
+node_modules/
+uploads/
+study.db
+study.db-shm
+study.db-wal
+test.db
